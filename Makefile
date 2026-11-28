@@ -1,4 +1,4 @@
-.PHONY: all lib examples run clean fmt dev dev-x86
+.PHONY: all lib examples run clean fmt dev dev-x86 bench
 
 SRC_DIR     := src
 HDR_DIR     := src
@@ -64,5 +64,8 @@ dev:
 dev-x86:
 	docker build --platform linux/amd64 -t coroutine-runtime-dev-x86 - < Dockerfile
 	docker run --rm -it -p 8080:8080 --platform linux/amd64 --security-opt seccomp=unconfined --cap-add SYS_PTRACE -v "$$PWD":/work coroutine-runtime-dev-x86 bash
+
+bench:
+	bench/run.sh
 
 -include $(DEPS)
