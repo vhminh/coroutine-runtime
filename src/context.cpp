@@ -3,10 +3,10 @@
 #include "check.h"
 #include "fiber.h"
 
-Context::Context() {
-    int ret = io_uring_queue_init(IO_URING_QUEUE_DEPTH, &this->uring, 0);
+Context::Context(size_t io_uring_queue_depth) {
+    int ret = io_uring_queue_init(io_uring_queue_depth, &this->uring, 0);
     if (ret != 0) {
-        throw SystemError(-ret, "io_uring_queue_init, depth={}", IO_URING_QUEUE_DEPTH);
+        throw SystemError(-ret, "io_uring_queue_init, depth={}", io_uring_queue_depth);
     }
 }
 
@@ -179,6 +179,10 @@ void Context::sleep(Clock::duration duration) {
 io_uring_sqe* get_sqe(io_uring* ring) {
     io_uring_sqe* sqe = io_uring_get_sqe(ring);
     if (sqe == nullptr) {
+        io_uring_submit(ring); // submit sqes to the kernel to free slots
+        sqe = io_uring_get_sqe(ring);
+    }
+    if (sqe == nullptr) {
         throw CRError("io_uring queue full");
     }
     return sqe;
@@ -197,6 +201,12 @@ int Context::block_on(io_uring_sqe* sqe) {
 int Context::accept(int fd, sockaddr* addr, socklen_t* len, int flags) {
     io_uring_sqe* sqe = get_sqe(&this->uring);
     io_uring_prep_accept(sqe, fd, addr, len, flags);
+    return this->block_on(sqe);
+}
+
+int Context::connect(int fd, const sockaddr* addr, socklen_t len) {
+    io_uring_sqe* sqe = get_sqe(&this->uring);
+    io_uring_prep_connect(sqe, fd, addr, len);
     return this->block_on(sqe);
 }
 

@@ -14,8 +14,6 @@
 #include <sys/types.h>
 #include <unordered_map>
 
-const size_t IO_URING_QUEUE_DEPTH = 2048;
-
 extern "C" [[noreturn]] void fiber_start(Fiber* f);
 extern "C" void* swap_context(void** save_sp, void* load_sp, void* ret_val);
 
@@ -27,7 +25,7 @@ class Context {
     template <class T> friend class ChanImpl;
 
 public:
-    Context();
+    Context(size_t io_uring_queue_depth = 2048);
     Context(const Context&) = delete;
     Context(Context&&) = delete;
     Context& operator=(const Context&) = delete;
@@ -41,6 +39,7 @@ public:
     void yield();
     void sleep(Clock::duration);
     int accept(int fd, sockaddr* addr, socklen_t* len, int flags);
+    int connect(int fd, const sockaddr* addr, socklen_t len);
     int recv(int fd, void* buf, size_t len, int flags);
     int send(int fd, const void* buf, size_t len, int flags);
     int close(int fd);
