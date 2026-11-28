@@ -179,7 +179,10 @@ void Context::sleep(Clock::duration duration) {
 io_uring_sqe* get_sqe(io_uring* ring) {
     io_uring_sqe* sqe = io_uring_get_sqe(ring);
     if (sqe == nullptr) {
-        io_uring_submit(ring); // submit sqes to the kernel to free slots
+        int ret = io_uring_submit(ring); // submit sqes to the kernel to free slots
+        if (ret < 0) {
+            throw SystemError(-ret, "io_uring_submit");
+        }
         sqe = io_uring_get_sqe(ring);
     }
     if (sqe == nullptr) {
