@@ -36,7 +36,7 @@ More examples:
 - HTTP file server: [`examples/http_server.cpp`](examples/http_server.cpp)
 
 ## Benchmark
-Single core HTTP reverse proxy benchmark: [bench/README.md](bench/README.md#results)
+Single-core HTTP reverse proxy benchmark: [bench/README.md](bench/README.md#results)
 
 ## How: stack switching
 Each user thread (fiber) has its own small stack. That stack holds every function the fiber is executing, with their local variables and return addresses.

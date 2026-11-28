@@ -25,7 +25,7 @@ class Context {
     template <class T> friend class ChanImpl;
 
 public:
-    Context(size_t io_uring_queue_depth = 2048);
+    explicit Context(size_t io_uring_queue_depth = 2048);
     Context(const Context&) = delete;
     Context(Context&&) = delete;
     Context& operator=(const Context&) = delete;

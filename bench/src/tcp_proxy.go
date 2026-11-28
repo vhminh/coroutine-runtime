@@ -74,8 +74,8 @@ func main() {
 			continue
 		}
 		go func() {
-			proxyConnection(c)
 			defer c.Close()
+			proxyConnection(c)
 		}()
 	}
 }

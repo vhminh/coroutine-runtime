@@ -1,6 +1,6 @@
 # Benchmark: Single-core HTTP reverse proxy
 
-Each proxy forwards HTTP requests to a backend that takes 5 ms to answer, limited to one core with 1000 connections.
+Each proxy runs on one core and forwards HTTP requests from 1000 connections to a backend that takes 5 ms to answer.
 
 ## Setup
 
@@ -17,7 +17,7 @@ cpus 2-5      cpu 1 (1 core)        cpus 6-9, sleeps 5 ms, then answers "ok"
 
 ## Run
 
-Needs Docker with at least 9 CPUs. From the repo root:
+Needs Docker with at least 10 CPUs. From the repo root:
 
 ```sh
 bench/run.sh
@@ -27,7 +27,7 @@ It prints the `wrk` report for each target, plus the proxy's peak memory (`VmHWM
 
 ## Results
 
-Docker Desktop on an Apple M4 (aarch64 Linux VM), 1000 connections, 5ms backend:
+Docker Desktop on an Apple M4 Pro (aarch64 Linux VM), 1000 connections, 5ms backend:
 
 | language / concurrency model | source | req/s | p50 | p90 | peak memory |
 |---|---|---|---|---|---|
